@@ -158,3 +158,13 @@
 | 261227 书怡一家 046 | A | 带 rotation=90 矩阵，自动旋转 | 时钟差 D≈136–137s（照片早于视频开始） | 单条试剪，保留 55.4% |
 
 - 同一拍摄日的不同原片也可能朝向处理不同（023 无矩阵、046 有矩阵），逐条看元数据，别按批次一刀切。
+
+## 13. 跨宿主与依赖（WorkBuddy / Codex / Claude Code 通用）
+
+- 本技能只由 Markdown 指令构成（`SKILL.md` + 本文件），不含可执行脚本；任何支持 Agent Skills（`<技能目录>/<name>/SKILL.md`，frontmatter 含 `name` + `description`，可带子文档）的宿主都能用。技能目录因宿主而异：WorkBuddy `~/.workbuddy/skills/`、Codex `~/.codex/skills/`、Claude Code `~/.claude/skills/`；同一份目录可用符号链接共享，不必复制多份。
+- 命令行依赖：`ffmpeg`/`ffprobe`、Python 3.10+（`numpy`、`cv2`、`Pillow`）、`whisper`（或宿主等价的转写能力）。缺什么先自查再告知用户，别假设已装。
+- macOS 专用点（换系统要替换实现，并在交付说明里讲清）：
+  - B 模式人像检测用 Apple Vision（Swift 编译的 `detect_person`）逐帧出 `humans/faces/harea`；非 macOS 换 OpenCV / MediaPipe / YOLO 类检测器，只要输出同一组字段，后续判据与切点逻辑不用改。
+  - whisper 在 Apple Silicon 用 `mps`，其它平台改 `cpu` / `cuda`；速度差异大，批量前先跟用户说明耗时。
+  - `._*` AppleDouble 残留只在 macOS 写外置盘时出现，其它系统可跳过清理。
+- 宿主差异只在「谁提供文件读写、命令执行、看图与转写能力」；流程、判据、目录分层、命名与校验一律相同，不因宿主改变。
